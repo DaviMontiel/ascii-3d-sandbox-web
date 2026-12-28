@@ -48,5 +48,6 @@ Séptimo juego del estudio. Versión 0.1.0 (prototipo, primera iteración: solo 
 
 ## Estado
 
-Prototipo jugable en local y verificado en navegador sin interfaz. Sin probar en móviles
-físicos, sin medir FPS en hardware real y sin escuchar audio (no hay audio).
+Prototipo jugable, verificado en navegador sin interfaz y publicado en
+https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ . Sin probar en móviles físicos,
+sin medir FPS en hardware real y sin audio (no hay audio).

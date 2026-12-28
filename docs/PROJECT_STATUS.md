@@ -31,6 +31,13 @@ Actualizado: 2026-12-28. Versión 0.1.0. Estado: prototipo (sandbox).
   más grandes en el primer plano (35-40 columnas); aquí se consigue con `[`/`]` o subiendo
   `AUTO_CELL_PX` en `AsciiRenderer.ts`.
 
+## Publicado (2026-12-28)
+
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master).
+- Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; index 200 con
+  base-href /ascii-3d-sandbox-web-dist/, bundle y favicon.svg 200.
+- GitHub Pages activado en la rama master de ascii-3d-sandbox-web-dist.
+
 ## Pendiente
 
 - Acercar el aspecto a las referencias (patrón por material y filas orientadas por superficie).
