@@ -32,9 +32,17 @@ Actualizado: 2026-12-28. Versión 0.1.0. Estado: prototipo (sandbox).
 - Diferencia con las referencias: exceso de ruido, bloques de letras repetidas, huecos negros
   y personaje poco definido. Corregido en la segunda iteración.
 
-## Publicado (2026-12-28)
+## Publicado (2026-12-28, segunda iteración visual)
 
-- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master).
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit b633e84).
+- Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; `bash ./deploy-gh-pages.sh`
+  completado (commit 079c2a5 en ascii-3d-sandbox-web-dist). Comprobado en vivo tras el deploy:
+  index 200 con base-href `/ascii-3d-sandbox-web-dist/` y bundle `main-ODBGRIPO.js` 200
+  (748.758 bytes, contiene el shader nuevo: `uFineDist` x4).
+
+## Publicado (2026-12-28, primera publicación)
+
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit 95ecaf8).
 - Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; index 200 con
   base-href /ascii-3d-sandbox-web-dist/, bundle y favicon.svg 200.
 - GitHub Pages activado en la rama master de ascii-3d-sandbox-web-dist.
