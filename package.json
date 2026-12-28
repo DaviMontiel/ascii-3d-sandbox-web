@@ -1,0 +1,39 @@
+{
+  "name": "ascii-3d-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ASCII 3D SANDBOX: sandbox tridimensional con renderizador ASCII por GPU (Angular + Three.js + GLSL).",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "dev": "ng serve",
+    "build": "ng build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "node --test --experimental-strip-types \"src/app/game/*.test.ts\"",
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "check:browser": "node tools/browser-check.mjs",
+    "deploy:check": "bash ./deploy-gh-pages.sh --dry-run",
+    "deploy": "bash ./deploy-gh-pages.sh"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "three": "^0.188.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@types/node": "^22.20.7",
+    "@types/three": "^0.188.0",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "~6.0.2"
+  }
+}

@@ -1,0 +1,22 @@
+# Dependencias y salidas locales
+node_modules/
+coverage/
+*.log
+dist/
+artifacts/
+.verify-tmp/
+
+# Entorno y secretos (nunca se versionan)
+.env
+.env.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.swp
+
+# dist/ no se versiona: es salida de compilación reproducible con `npm run build`.
+# artifacts/ guarda las capturas que regenera `npm run check:browser` y no se versiona.
+
+# Caché de Angular
+.angular/
