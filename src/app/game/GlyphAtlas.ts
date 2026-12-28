@@ -5,15 +5,16 @@ export const GLYPHS = " .,:;!|/\\-_=+<>[]{}()*#%@ABCDEFGHIJKLMNOPQRSTUVWXYZ01234
 
 /**
  * Rampas de densidad (de escaso a denso) por grupo de color. Cada grupo da a la superficie
- * su propio patrón: el suelo y las paredes usan signos de fila (- ~ ; = + > <), las ventanas
- * cálidas signos densos, la vegetación racimos de asteriscos y la valla trazos verticales.
+ * su propio patrón: el suelo y las paredes usan signos de fila (<>;~+), las ventanas cálidas
+ * signos densos (*x%#8@), la vegetación racimos de asteriscos y letras, y la figura neutra
+ * una escala continua de grises hecha de letras y signos.
  */
 export const RAMPS: Record<AsciiGroup, string> = {
-  neutral: '  .-~;:=+<>*#HN',
-  warm: '  .-~;:=+*<>%#8@',
-  plant: '  .:~;-*+xXoO0#H@',
-  violet: '  .-~;:=+<>|!*#HN',
-  blue: '  .-~;:=+<>|!*#H',
+  neutral: ' .,:;!|/\\-_=+<>*#HNMW&8@',
+  warm: '  .,:;~-=+*x%&#8@',
+  plant: '  ..,:;~-*+xXoO0#H@',
+  violet: '  ..,-~:;=+<>|!*#H',
+  blue: '  ..,-~:;=+<>|*#H',
 };
 
 export type AsciiGroup = 'neutral' | 'warm' | 'plant' | 'violet' | 'blue';

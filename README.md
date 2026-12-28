@@ -20,7 +20,10 @@ Séptimo juego del estudio. Versión 0.1.0 (prototipo, primera iteración: solo 
 - Cámara en tercera persona elevada y oblicua que sigue al personaje y se acerca si hay obstáculo.
 - Física propia con delta time limitado, colisiones contra casa, valla, árboles, rocas y bordes.
 - Renderizador ASCII por shader: atlas de glifos y rampas de densidad por grupo de color
-  (neutro, cálido, vegetación, violeta, azul), con densidad por luminosidad y por distancia.
+  (neutro, cálido, vegetación, violeta, azul), tres escalas de letra por distancia (glifos
+  pequeños en la figura, normales en el entorno y grandes en el fondo), relieve, contorno por
+  profundidad y cobertura continua sin huecos negros.
+- Protagonista iluminado con foco propio y 84 chispas naranjas ASCII junto a la mano derecha.
 - Hierba instanciada con viento que reacciona al paso, partículas ambientales y luces cálidas
   parpadeantes en ventanas.
 
@@ -32,6 +35,7 @@ Séptimo juego del estudio. Versión 0.1.0 (prototipo, primera iteración: solo 
 - `npm test`: pruebas de física y terreno (8).
 - `npm run verify`: typecheck + test + build.
 - `npm run check:browser`: 12 comprobaciones en navegador sin interfaz + 9 capturas en `artifacts/`.
+- `node tools/shoot.mjs [carpeta]`: capturas rápidas de iteración visual (por defecto `artifacts/iter`).
 - `npm run deploy:check`: compila y valida la salida de publicación sin publicar.
 - `npm run deploy`: publica en GitHub Pages (`ascii-3d-sandbox-web-dist`, rama `master`).
 

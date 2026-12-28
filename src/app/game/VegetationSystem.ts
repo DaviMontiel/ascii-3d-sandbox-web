@@ -127,9 +127,9 @@ export class VegetationSystem {
       const tone = rand();
       if (tone < 0.12) {
         // Briznas secas cálidas, como las manchas de la referencia.
-        color.setRGB(0.42 + rand() * 0.12, 0.32 + rand() * 0.1, 0.17);
+        color.setRGB(0.27 + rand() * 0.08, 0.2 + rand() * 0.06, 0.11);
       } else {
-        color.setRGB(0.17 + rand() * 0.1, 0.4 + rand() * 0.18, 0.3 + rand() * 0.12);
+        color.setRGB(0.1 + rand() * 0.07, 0.29 + rand() * 0.12, 0.23 + rand() * 0.09);
       }
       mesh.setColorAt(placed, color);
       placed++;

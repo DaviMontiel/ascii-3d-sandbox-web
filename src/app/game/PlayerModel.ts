@@ -44,13 +44,13 @@ export function createPlayerModel(): PlayerModel {
     materials.push(m);
     return m;
   };
-  const shirtMat = mat(0.18, 0.17, 0.24);
-  const trimMat = mat(0.74, 0.73, 0.86);
-  const hatMat = mat(0.88, 0.87, 0.95);
-  const trouserMat = mat(0.46, 0.46, 0.6);
-  const shoeMat = mat(0.08, 0.08, 0.11);
-  const skinMat = mat(0.82, 0.76, 0.72);
-  const hairMat = mat(0.1, 0.09, 0.1);
+  const shirtMat = mat(0.27, 0.26, 0.37);
+  const trimMat = mat(0.84, 0.83, 0.95);
+  const hatMat = mat(0.96, 0.95, 1.0);
+  const trouserMat = mat(0.44, 0.44, 0.6);
+  const shoeMat = mat(0.1, 0.1, 0.14);
+  const skinMat = mat(0.88, 0.82, 0.8);
+  const hairMat = mat(0.12, 0.11, 0.12);
 
   const box = (w: number, h: number, d: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
     const geo = new THREE.BoxGeometry(w, h, d);

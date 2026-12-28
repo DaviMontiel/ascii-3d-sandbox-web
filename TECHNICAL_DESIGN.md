@@ -13,10 +13,11 @@ Puppeteer-core solo para comprobaciones de navegador con Edge. Destino: web est�
 | `AsciiRenderer.ts` | WebGLRenderer, render target con textura de profundidad, shader ASCII, rejilla. |
 | `GlyphAtlas.ts` | Atlas de glifos en canvas (214 glifos, 16 columnas) y textura de rampas por grupo. |
 | `SceneManager.ts` | Escena, niebla, luces, entorno, vegetación y clima. |
-| `LightingSystem.ts` | Ambiente, hemisferio, luna direccional con sombras y luces cálidas con parpadeo. |
+| `LightingSystem.ts` | Ambiente, hemisferio, luna direccional con sombras, foco del protagonista y luces cálidas con parpadeo. |
 | `EnvironmentManager.ts` | Suelo, camino, casa, valla, rocas, plataformas, árboles, arbustos y estanque. |
 | `VegetationSystem.ts` | 4600 briznas instanciadas con viento y reacción al personaje. |
 | `WeatherSystem.ts` | 160 partículas y ráfagas de viento. |
+| `SparkSystem.ts` | 84 chispas aditivas cálidas junto a la mano derecha del protagonista. |
 | `terrain.ts` | Módulo puro: alturas, disposición del mundo y colisionadores. |
 | `MovementSystem.ts` | Módulo puro: física, colisiones, salto y plataformas. |
 | `PlayerController.ts` / `PlayerModel.ts` / `AnimationController.ts` | Personaje, rig y animación. |
@@ -26,17 +27,26 @@ Puppeteer-core solo para comprobaciones de navegador con Edge. Destino: web est�
 
 ## Render ASCII
 
-1. La escena se renderiza a `sceneTarget` (2 px por celda, con `DepthTexture`).
-2. Un quad a pantalla completa muestrea la escena 4 veces por celda y calcula:
-   - color base y luminosidad;
-   - grupo por matiz/saturación;
-   - distancia lineal desde la profundidad (`near 0.1`, `far 110`).
-3. `t = pow(lum, 0.55) · grano · mezcla(0.52 lejos, 1.18 cerca) + ruido + banda de fila`.
-4. La textura de rampas (256 texels por grupo) devuelve el índice del glifo en el atlas.
-5. La máscara del glifo multiplica el color del material y se aplica ganancia y un pequeño
-   término emisivo.
+1. La escena se renderiza a `sceneTarget` (4 px por celda, con `DepthTexture`).
+2. El shader elige la escala del glifo según la distancia al centro de la celda base:
+   - menos de 7 m (`uFineDist`): rejilla x2 (2x2 glifos pequeños por celda);
+   - entre 7 y 26 m: rejilla normal;
+   - más de 26 m (`uCoarseDist`): rejilla x0,5 (un glifo grande ocupa 2x2 celdas).
+   La escala fina se apaga si la celda base mide menos de 6,5 px (móvil).
+3. Por celda efectiva se toman 5 muestras (centro y 4 esquinas): color medio, luminosidad
+   máxima y variación interna (relieve). La luminosidad usada mezcla media y máximo (0,42)
+   para no perder chispas pequeñas. El grupo de color sale del matiz y la saturación.
+4. `t = pow(lum, 0.8) · relieve · grano(matriz) + ruido`; se suma el contorno por salto de
+   profundidad entre celdas vecinas y se remapea a `[0,14, 1]`. El cielo queda en 0.
+5. La textura de rampas (256 texels por grupo) devuelve el índice del glifo en el atlas.
+6. La máscara del glifo multiplica el color del material (con un mínimo para superficies
+   oscuras) y se aplica ganancia y un pequeño término emisivo.
 
-Ajustes por defecto: brillo 1,85, contraste 1,35, variación 0,65, ganancia 1,45.
+Ajustes por defecto: brillo 1,65, contraste 1,05, variación 0,6, ganancia 1,25.
+
+`LightingSystem` añade una luz puntual fría (`keyLight`, 19, distancia 7) que sigue al
+personaje para separar la figura del fondo; el ambiente, el hemisferio y la luna se bajaron
+para que la noche sea oscura.
 
 ## Cámara y controles
 

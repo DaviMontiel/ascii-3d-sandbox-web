@@ -40,6 +40,28 @@ vegetación, `%8@` para cálido).
 El modelo inicial era camiseta y pantalón. Se cambia a sombrero redondo de ala ancha claro,
 abrigo largo oscuro con cinturón claro y pantalón lavanda para parecerse a la referencia.
 
+## D-008: tres escalas de letra por distancia (segunda iteración visual)
+
+Petición del propietario: acercar el render a las capturas de referencia (ASCII como técnica
+gráfica de modelos 3D, no solo retícula). Se elige escala por distancia al centro de la celda:
+menos de 7 m rejilla x2 (glifos pequeños en la figura), normal en el entorno y más de 26 m
+rejilla x0,5 (glifos grandes de fondo, como las filas `< > + ; ~` y las letras `# H` de la
+referencia). En móvil (celda base menor de 6,5 px) la rejilla fina se desactiva.
+
+## D-009: cobertura continua y relieve
+
+Se quitan los huecos negros: toda superficie tiene al menos un glifo tenue (`t` remapeado a
+[0,14, 1] fuera del cielo). Se añade: muestra de 5 tomas por celda con mezcla media/máximo
+(conserva chispas), relieve por variación interna, grano de material, contorno por salto de
+profundidad y muestreo de la escena a 4 px por celda.
+
+## D-010: noche más oscura y foco en el protagonista
+
+Para separar la figura del fondo se bajan ambiente (0,6), hemisferio (0,65) y luna (1,25),
+se oscurecen los materiales del entorno, se aclara el suelo y se añade una luz puntual fría
+que sigue al personaje (19, distancia 7). Se añade `SparkSystem.ts` con 84 chispas aditivas
+cálidas junto a su mano derecha.
+
 ## D-007: publicación en GitHub Pages
 
 Se reutiliza el script de despliegue del estudio adaptado a Angular (`BUILD_TOOL=angular`,

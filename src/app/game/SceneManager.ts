@@ -3,14 +3,16 @@ import { LightingSystem } from './LightingSystem';
 import { EnvironmentManager } from './EnvironmentManager';
 import { VegetationSystem } from './VegetationSystem';
 import { WeatherSystem } from './WeatherSystem';
+import { SparkSystem } from './SparkSystem';
 
-/** Escena, luces, entorno, vegetación y clima. */
+/** Escena, luces, entorno, vegetación, clima y chispas del protagonista. */
 export class SceneManager {
   readonly scene = new THREE.Scene();
   readonly lighting: LightingSystem;
   readonly environment: EnvironmentManager;
   readonly vegetation: VegetationSystem;
   readonly weather: WeatherSystem;
+  readonly sparks: SparkSystem;
 
   constructor() {
     this.scene.background = new THREE.Color(0x000000);
@@ -20,10 +22,11 @@ export class SceneManager {
     this.environment = new EnvironmentManager(this.scene, this.lighting);
     this.vegetation = new VegetationSystem(this.scene);
     this.weather = new WeatherSystem(this.scene);
+    this.sparks = new SparkSystem(this.scene);
   }
 
   get animatedCount(): number {
-    return this.vegetation.count + this.weather.moteCount;
+    return this.vegetation.count + this.weather.moteCount + this.sparks.count;
   }
 
   update(dt: number, time: number, playerX: number, playerY: number, playerZ: number): number {
@@ -32,7 +35,7 @@ export class SceneManager {
     this.vegetation.update(time, this.weather.wind, playerX, playerZ);
     this.environment.update(time, this.weather.wind);
     this.lighting.update(time, wind, playerX, playerZ);
-    void playerY;
+    this.sparks.update(dt, time, playerX, playerY, playerZ);
     return this.weather.wind;
   }
 
@@ -40,5 +43,6 @@ export class SceneManager {
     this.environment.dispose();
     this.vegetation.dispose();
     this.weather.dispose();
+    this.sparks.dispose();
   }
 }
