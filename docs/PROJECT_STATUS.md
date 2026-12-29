@@ -2,6 +2,26 @@
 
 Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
 
+## Comprobado (2026-12-29, sexta iteración visual: ASCII pegado al mundo y sin color)
+
+- El propietario aclaró que no quería caracteres fijos en pantalla: escena 3D normal sin color
+  y caracteres ASCII encima de los objetos. `AsciiRenderer.ts` pasa a espacio de mundo:
+  reconstruye la posición con la profundidad, normal suavizada (radio 5 px), proyección
+  triplanar (suelo XZ con celda 0,14 x 0,28 m; paredes ZY/XY), muestra de color en el centro
+  de cada celda del mundo, LOD a 2x2/4x4/8x8 por debajo de 11 px, todo blanco/gris sobre
+  negro y contorno por profundidad (radio 3 px, salto 1,1–2,4 m). `GlyphAtlas.ts`: celdas
+  40x64 px.
+- `npm run verify`: typecheck OK, 8/8 pruebas, build `main-UTLNSRVO.js`.
+- `npm run check:browser`: 12/12 en Edge sin interfaz: 91x51 nominal en 1280x720, 64x85 en
+  900x1200, 32x69 en móvil 390x844; W, correr, salto, colisión, cámara, panel/ayuda y
+  controles táctiles; 33,4 fps en headless sin GPU (antes 45; la proyección de mundo cuesta
+  más, el propietario dejó el rendimiento para más adelante).
+- Capturas revisadas en `artifacts/` (01, 06, 09) y `artifacts/iter_cur/`: filas de signos
+  (`< + > = - ~`) con perspectiva en el suelo y huecos negros, casa cubierta de filas de
+  letras, figura blanca con letras N/H/# encima y contorno oscuro, letras grandes en el
+  cielo fijadas a la dirección del mundo.
+- Pendiente: zonas de hierba lejanas con textura algo ruidosa; probar en móvil físico.
+
 ## Comprobado (2026-12-29, quinta iteración visual: caracteres grandes y escena definida)
 
 - El propietario comparó dos capturas: la nuestra (rejilla fina de puntos, todo igual) y la

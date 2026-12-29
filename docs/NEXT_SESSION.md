@@ -1,5 +1,42 @@
 # Siguiente sesión
 
+## Hecho el 2026-12-29 (sexta iteración: ASCII pegado al mundo 3D y sin color)
+
+El propietario aclaró que no quería una rejilla de caracteres fija en la pantalla: quiere la
+escena 3D común renderizada sin color y los caracteres ASCII puestos encima de los objetos,
+pegados a ellos en el mundo (con perspectiva). Se rehízo el shader:
+
+- `AsciiRenderer.ts`: cada píxel reconstruye su posición en el mundo con la profundidad
+  (`uInvViewProj`) y elige la cara dominante de la normal suavizada (radio 5 px para ignorar
+  la hierba fina). Proyección triplanar: el suelo usa el plano XZ (celda 0,14 x 0,28 m para
+  conservar proporciones en perspectiva), paredes/figure usan ZY o XY. Los glifos quedan
+  fijados a la superficie: las filas del suelo convergen en perspectiva y la figura lleva
+  sus letras encima.
+- El color de cada celda se toma en el centro de la celda del mundo (5 muestras proyectadas
+  a pantalla, con tolerancia de profundidad y caída al color del píxel si no coincide), así
+  todos los píxeles del glifo comparten muestra y el carácter no resbala.
+- LOD por tamaño en pantalla: si el glifo queda por debajo de 11 px, la celda crece a 2x2,
+  4x4 u 8x8 para que no se convierta en puntos.
+- Todo sin color: glifos blancos y grises sobre negro (`ink = vec3(inkLum * ...)`), sin
+  tintes de material ni acentos; rampa neutra para superficies y rampa de cielo para el
+  cielo (letras grandes fijadas a la dirección del mundo).
+- Contorno por profundidad más estricto (radio 3 px, salto 1,1–2,4 m) para no salpicar con la
+  hierba; brillo por luz de la superficie con techo `t = 0.93` para que la figura use letras
+  densas variadas (# H N I 8) y no solo `@`. Ajustes por defecto: 1,5 / 1,3 / 0,38 / 1,15.
+- `GlyphAtlas.ts`: celdas del atlas de 40x64 px (antes 24x38) para que el glifo no se vea
+  borroso cuando la celda del mundo queda grande en primer plano.
+- `npm run verify` en verde (typecheck, 8/8 pruebas, build `main-UTLNSRVO.js`).
+- `npm run check:browser` 12/12: 91x51 nominal en escritorio, 32x69 en móvil (la rejilla del
+  HUD es nominal; los caracteres reales son del tamaño del mundo), 33,4 fps en headless.
+- Capturas revisadas en `artifacts/` (01, 06, 09) y `artifacts/iter_cur/`: filas de `< + > =
+  - ~` con perspectiva en el suelo y huecos negros, casa con filas de letras, figura blanca
+  con letras N/H/# encima y contorno oscuro, letras grandes en el cielo.
+
+Pendiente:
+- La vista lejana (cámara a 15,5 m) tiene zonas de hierba con textura algo ruidosa; el primer
+  plano y la casa se leen como la referencia.
+- Probar en móvil físico: palanca, botones, rendimiento y legibilidad.
+
 ## Hecho el 2026-12-29 (quinta iteración: caracteres grandes y escena definida como la referencia)
 
 El propietario envió dos capturas: la nuestra (móvil, rejilla fina de puntos, todo del mismo

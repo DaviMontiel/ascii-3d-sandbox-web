@@ -23,12 +23,12 @@ export const GROUP_ORDER: AsciiGroup[] = ['neutral', 'warm', 'plant', 'violet', 
 
 const ATLAS_COLS = 16;
 /** Celda del atlas: más alta que ancha, como un carácter de terminal. */
-export const ATLAS_CELL_W = 24;
-export const ATLAS_CELL_H = 38;
+export const ATLAS_CELL_W = 40;
+export const ATLAS_CELL_H = 64;
 /** Alto de la celda ASCII respecto a su ancho (debe coincidir con el atlas). */
 export const CELL_ASPECT = ATLAS_CELL_H / ATLAS_CELL_W;
 /** Tamaño del glifo dentro de su celda: casi la ocupa entera para que la trama tenga cuerpo. */
-const GLYPH_RATIO = 0.9;
+const GLYPH_RATIO = 0.85;
 const RAMP_LEN = 256;
 
 export interface GlyphAtlas {
