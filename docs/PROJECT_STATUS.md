@@ -34,6 +34,15 @@ Actualizado: 2026-12-29. Versión 0.1.0. Estado: prototipo (sandbox).
     direccional, menos ambiente, cumbrera y bordes de tejado, camino más claro, personaje
     más claro, chispas y hierba más discretas).
 
+## Publicado (2026-12-29, tercera iteración visual)
+
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit b770d34,
+  versión 0.1.2).
+- Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; `bash ./deploy-gh-pages.sh`
+  completado (commit 3a45216 en ascii-3d-sandbox-web-dist).
+- Comprobado en vivo tras el deploy: index 200, bundle `main-ACKONDGA.js` 200 (751.699 bytes,
+  contiene el shader nuevo) y `main-ACKONDGA.js` nombrado en el index.
+
 ## Comprobado (2026-12-28, segunda iteración visual)
 
 - `npm run typecheck`: sin errores.
