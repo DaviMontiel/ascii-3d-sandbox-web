@@ -77,6 +77,15 @@ Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
     direccional, menos ambiente, cumbrera y bordes de tejado, camino más claro, personaje
     más claro, chispas y hierba más discretas).
 
+## Publicado (2026-12-29, quinta iteración visual)
+
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit 48d3b0b
+  de código y documentación, versión 0.1.2).
+- Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; `bash ./deploy-gh-pages.sh`
+  completado (commit 4e326d3 en ascii-3d-sandbox-web-dist).
+- Comprobado en vivo: index 200 con `main-YJFXJOUO.js` 200 (contiene el shader nuevo,
+  `smoothstep(0.14, 0.34, gap)`) y `styles-IGC522LO.css` 200.
+
 ## Publicado (2026-12-29, cuarta iteración visual)
 
 - Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit 66a41aa,
