@@ -56,9 +56,12 @@ Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
 
 ## Publicado (2026-12-29, cuarta iteración visual)
 
-- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, versión 0.1.2).
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, commit 66a41aa,
+  versión 0.1.2).
 - Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; `bash ./deploy-gh-pages.sh`
-  completado y URL comprobada tras el deploy.
+  completado (commit ae9c3d6 en ascii-3d-sandbox-web-dist).
+- Comprobado en vivo tras el deploy: index 200 con `main-OJT5FR5T.js` 200 (contiene
+  `0.35 + 2.1 * clamp(lum`) y `styles-IGC522LO.css` 200 (contiene `pointer:coarse`).
 
 ## Publicado (2026-12-29, tercera iteración visual)
 
