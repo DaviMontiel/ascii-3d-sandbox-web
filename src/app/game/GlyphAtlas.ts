@@ -22,8 +22,10 @@ export type AsciiGroup = 'neutral' | 'warm' | 'plant' | 'violet' | 'blue' | 'sky
 export const GROUP_ORDER: AsciiGroup[] = ['neutral', 'warm', 'plant', 'violet', 'blue', 'sky'];
 
 const ATLAS_COLS = 16;
-/** Tamaño del glifo dentro de su celda: deja aire para que no toquen las vecinas. */
-const GLYPH_RATIO = 0.86;
+/** Resolución del dibujo de cada glifo en el atlas (se dibuja grande y se reduce al pintar). */
+const ATLAS_CELL = 32;
+/** Tamaño del glifo dentro de su celda: casi la ocupa entera para que la trama tenga cuerpo. */
+const GLYPH_RATIO = 0.88;
 const RAMP_LEN = 256;
 
 export interface GlyphAtlas {
@@ -39,18 +41,22 @@ function drawGlyph(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: n
   ctx.fillStyle = '#000';
   ctx.fillRect(x, y, cell, cell);
   ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = Math.max(1, cell * 0.05);
+  ctx.lineJoin = 'round';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  // Relleno y perfil: al reducir la celda a ~6 px el trazo conserva cuerpo.
   ctx.fillText(glyph, x + cell / 2, y + cell / 2);
+  ctx.strokeText(glyph, x + cell / 2, y + cell / 2);
 }
 
 /**
  * Construye el atlas de glifos (textura 2D) y la textura de rampas de densidad.
- * La celda del atlas se dibuja al tamaño real del carácter en pantalla para que los glifos
- * salgan nítidos: minificar mucho el atlas convierte las letras en manchas.
+ * Cada glifo se dibuja con trazo grueso en una celda grande; al pintar las celdas de
+ * ~6 px se reduce con filtro lineal y conserva cuerpo (un trazo fino a 6 px desaparece).
  */
-export function createGlyphAtlas(cellPx = 16): GlyphAtlas {
-  const ATLAS_CELL = Math.max(8, Math.min(32, Math.round(cellPx)));
+export function createGlyphAtlas(): GlyphAtlas {
   const glyphs = Array.from(GLYPHS);
   const count = glyphs.length;
   const rows = Math.ceil(count / ATLAS_COLS);
@@ -64,7 +70,7 @@ export function createGlyphAtlas(cellPx = 16): GlyphAtlas {
   }
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `600 ${Math.max(7, Math.round(ATLAS_CELL * GLYPH_RATIO))}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
+  ctx.font = `700 ${Math.round(ATLAS_CELL * GLYPH_RATIO)}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
   glyphs.forEach((glyph, index) => {
     const cx = (index % ATLAS_COLS) * ATLAS_CELL;
     const cy = Math.floor(index / ATLAS_COLS) * ATLAS_CELL;

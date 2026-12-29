@@ -1,5 +1,36 @@
 # Siguiente sesión
 
+## Hecho el 2026-12-29 (cuarta iteración: brillo, celdas cuadradas y HUD móvil)
+
+El propietario respondió "Continua" tras el plan aprobado. Se corrigió lo que dejó floja la
+iteración anterior:
+
+- Brillo real: la captura 01 tenía media ~20/255 (puntos tenues sobre negro) frente a ~45
+  de la versión previa. Nuevo cálculo del brillo del glifo en `AsciiRenderer.ts` a partir de
+  la luz real de la superficie (`0.35 + 2.1 * lum`), con refuerzo cerca de cámara y tinte
+  gris/blanco que conserva el color de los acentos; `t` solo elige la densidad del glifo.
+  Medias ahora: inicio 40,7; casa 45,1; personaje 40,9.
+- Glifos: `GlyphAtlas.ts` vuelve a dibujar un atlas grande (celda 32 px, peso 700, relleno
+  más perfil) y ya no se rehace al tamaño de pantalla; antes, a 8 px, el trazo desaparecía.
+- Celdas casi cuadradas (`CELL_ASPECT = 1.0`): 200x113 en 1280x720 (celdas ~6,4 px), 150x200
+  en 900x1200, 72x156 en móvil 390x844.
+- Menos ruido: el hash por celda baja de 0,58 a 0,16 y el grano de 0,34 a 0,22; se leen
+  filas de signos (`+ - = I H T`), el tejado en filas horizontales y las ventanas ámbar.
+- HUD móvil: en `styles.css`, `@media (pointer: coarse), (max-width: 640px)` oculta la
+  ayuda de teclado `.hud-help`, que se solapaba con la palanca. La ayuda de escritorio sigue.
+- `npm run verify` en verde (typecheck, 8/8 pruebas, compilación). `npm run check:browser`
+  12/12 (200x113 escritorio, 72x156 móvil, 45,2 fps medidos en headless sin GPU).
+- Capturas revisadas en `artifacts/`: 01 inicio, 05 casa, 06 personaje, 08 vertical y 09 móvil
+  (sin ayuda de teclado sobre la palanca). El personaje se lee blanco con contorno oscuro;
+  la casa se lee con tejado, hastial y ventanas ámbar; el cielo tiene letras grandes.
+
+Pendiente:
+- Patrón propio por material (tejado/pared/hierba/valla/ventana) sigue sin hacerse: hoy se
+  elige por grupo de color y densidad.
+- Los acentos de color (ventanas ámbar, valla lavanda, árbol cian) se ven más apagados que en
+  la referencia.
+- Probar en móvil físico: palanca, botones, rendimiento y legibilidad.
+
 ## Hecho el 2026-12-29 (densidad y trama como la referencia)
 
 Se aplicó el plan aprobado por el propietario ("haz que se vea igual, móvil y escritorio;

@@ -80,6 +80,13 @@ app-root {
   font-weight: 600;
 }
 
+/* En táctil (o pantallas estrechas) la ayuda de teclado no aplica y tapaba la palanca. */
+@media (pointer: coarse), (max-width: 640px) {
+  .hud-help {
+    display: none;
+  }
+}
+
 .touch-ui {
   display: none;
   position: absolute;

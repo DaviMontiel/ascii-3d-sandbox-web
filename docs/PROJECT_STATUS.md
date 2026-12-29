@@ -1,6 +1,26 @@
 # Estado del proyecto: ASCII 3D SANDBOX
 
-Actualizado: 2026-12-29. Versión 0.1.0. Estado: prototipo (sandbox).
+Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
+
+## Comprobado (2026-12-29, cuarta iteración visual: brillo, celdas cuadradas y HUD móvil)
+
+- `npm run verify`: typecheck sin errores, 8/8 pruebas, compilación de producción OK.
+- `npm run check:browser`: 12/12 comprobaciones en Edge sin interfaz:
+  - rejilla de 200x113 en escritorio 1280x720 (celdas ~6,4 px cuadradas), 150x200 en
+    900x1200 y 72x156 en móvil vertical 390x844;
+  - W avanza, caminar, SHIFT corre, ESPACIO salta, no atraviesa la casa, la cámara sigue,
+    panel y ayuda se ocultan, controles táctiles; 45,2 fps en headless sin GPU.
+- Capturas revisadas en `artifacts/` (01, 05, 06, 08, 09):
+  - media de brillo ~40-46/255 (antes ~20: puntos tenues sobre negro); trama gris/blanca
+    densa con glifos legibles (`+ - = I H T`), tejado en filas horizontales y ventanas ámbar;
+  - el personaje es lo más claro de la escena y tiene contorno oscuro;
+  - en móvil la ayuda de teclado ya no se solapa con la palanca; el panel de depuración
+    sigue arriba a la izquierda.
+- Cambios: `AsciiRenderer.ts` (brillo del glifo según la luz real, `CELL_ASPECT = 1.0`, menos
+  ruido por celda, ajustes por defecto 1.35/1.3/0.7/1.25), `GlyphAtlas.ts` (atlas fijo de
+  celda 32 px, peso 700, relleno + perfil, sin rehacer al tamaño de pantalla),
+  `styles.css` (oculta `.hud-help` en táctil o pantallas <= 640 px).
+- Pendiente: patrón por material y acentos de color más vivos; probar en móvil físico.
 
 ## Comprobado (2026-12-29, tercera iteración visual: densidad y trama como la referencia)
 
@@ -33,6 +53,12 @@ Actualizado: 2026-12-29. Versión 0.1.0. Estado: prototipo (sandbox).
     `WeatherSystem.ts`, `SceneManager.ts`: luces y materiales reequilibrados (luna más
     direccional, menos ambiente, cumbrera y bordes de tejado, camino más claro, personaje
     más claro, chispas y hierba más discretas).
+
+## Publicado (2026-12-29, cuarta iteración visual)
+
+- Código en https://github.com/DaviMontiel/ascii-3d-sandbox-web (rama master, versión 0.1.2).
+- Web en https://DaviMontiel.github.io/ascii-3d-sandbox-web-dist/ ; `bash ./deploy-gh-pages.sh`
+  completado y URL comprobada tras el deploy.
 
 ## Publicado (2026-12-29, tercera iteración visual)
 

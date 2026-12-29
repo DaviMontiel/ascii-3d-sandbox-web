@@ -13,18 +13,18 @@ export interface AsciiSettings {
 
 export const DEFAULT_ASCII_SETTINGS: AsciiSettings = {
   cols: 0,
-  brightness: 1.1,
+  brightness: 1.35,
   contrast: 1.3,
-  jitter: 1.0,
-  gain: 1.2,
+  jitter: 0.7,
+  gain: 1.25,
 };
 
 /** Píxeles de ancho por celda de carácter cuando la rejilla es automática. */
 const AUTO_CELL_PX = 6.0;
 const MIN_COLS = 72;
 const MAX_COLS = 200;
-/** Alto de la celda respecto a su ancho (la referencia usa caracteres anchos y bajos). */
-const CELL_ASPECT = 0.74;
+/** Alto de la celda respecto a su ancho: celdas casi cuadradas (~6,4 x 6,4 px en 1280x720). */
+const CELL_ASPECT = 1.0;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 110;
 /** Más lejos que esto, cada glifo ocupa 2x2 celdas (textura media). */
@@ -141,12 +141,12 @@ void main() {
     vec2 sf = fract(sg);
     float band = hash21(vec2(floor(sc.y * 0.5), 4.3));
     float word = vnoise(vec2(sc.x * 0.09 + floor(sc.y * 0.5) * 0.37, floor(sc.y * 0.5) * 0.83 + 1.4));
-    float rowOn = 0.35 + 0.65 * step(0.28, hash21(vec2(floor(sc.y * 0.5), 1.1)));
-    float tS = (0.34 + 0.5 * smoothstep(0.3, 0.9, word)) * (0.45 + 0.55 * band) * rowOn;
-    float gi = pickGlyph(0.25 + 0.7 * hash21(sc + 7.0), SKY_ROW);
+    float rowOn = 0.45 + 0.55 * step(0.22, hash21(vec2(floor(sc.y * 0.5), 1.1)));
+    float tS = (0.5 + 0.5 * smoothstep(0.25, 0.85, word)) * (0.55 + 0.45 * band) * rowOn;
+    float gi = pickGlyph(0.22 + 0.76 * hash21(sc + 7.0), SKY_ROW);
     float cov = glyphCov(gi, sf, 0.0);
-    vec3 sky = mix(vec3(0.38, 0.42, 0.58), vec3(0.80, 0.84, 0.96), clamp(tS, 0.0, 1.0));
-    vec3 outCol = sky * uGain * cov * (0.55 + 0.75 * tS);
+    vec3 sky = mix(vec3(0.36, 0.4, 0.56), vec3(0.72, 0.78, 0.92), clamp(tS, 0.0, 1.0));
+    vec3 outCol = sky * uGain * cov * (0.85 + 0.6 * tS) + sky * 0.06;
     gl_FragColor = vec4(min(outCol, vec3(1.0)), 1.0);
     return;
   }
@@ -218,36 +218,37 @@ void main() {
   float nearK = 1.0 - smoothstep(4.0, 22.0, dist);
 
   // Densidad: luminosidad + relieve dentro de la celda + textura del material.
-  float t = pow(clamp(lum * uBrightness, 0.0, 1.0), 0.9);
+  float t = pow(clamp(lum * uBrightness, 0.0, 1.0), 0.8);
   t = clamp((t - 0.5) * uContrast + 0.5, 0.0, 1.0);
-  t += clamp(spread * 1.3, 0.0, 0.32);
+  t += clamp(spread * 1.1, 0.0, 0.28);
   float grain = vnoise(cell * vec2(0.12, 0.31) + 5.0) * 0.6 + vnoise(cell * 0.87 + 11.0) * 0.4;
-  t += (grain - 0.5) * 0.34 * uJitter;
+  t += (grain - 0.5) * 0.22 * uJitter;
   // Ruido por celda: rompe las columnas de glifos iguales (una letra I repetida
-  // hacia abajo se lee como una raya continua).
-  t += (hash21(cell * vec2(1.37, 2.11) + 3.7) - 0.5) * 0.58 * uJitter;
-  t += rim * 0.14;
-  t += nearK * 0.05;
-  t *= 1.0 - 0.8 * occl;
-  t *= 1.0 - 0.5 * edge;
+  // hacia abajo se lee como una raya continua), sin convertir la trama en ruido.
+  t += (hash21(cell * vec2(1.37, 2.11) + 3.7) - 0.5) * 0.16 * uJitter;
+  t += rim * 0.12;
+  t += nearK * 0.04;
+  t *= 1.0 - 0.7 * occl;
+  t *= 1.0 - 0.4 * edge;
   // Todo lo muy claro (figura, ventanas) sube al máximo para leerse como blanco.
-  t = max(t, smoothstep(0.58, 0.8, lum));
+  t = max(t, smoothstep(0.55, 0.8, lum));
   t = clamp(t, 0.0, 1.0);
   // Toda superficie tiene glifo: no quedan huecos negros.
-  t = mix(0.02, 0.86, t);
+  t = mix(0.14, 1.0, t);
 
   float gi = pickGlyph(t, group);
   float cov = glyphCov(gi, frac, (hash21(cell * vec2(2.71, 1.93) + 9.1) - 0.5) * 0.34 * uJitter);
 
-  // Color: trama gris con el tono del material; los acentos saturados mantienen color.
+  // Color: trama gris/blanca hecha de glifos; los acentos saturados (ventanas, valla, árbol,
+  // chispas) conservan su color. El brillo del glifo sale de la densidad t, no del color.
   vec3 cnorm = col / max(mx, 1e-4);
-  float keep = 0.45 + 0.45 * smoothstep(0.2, 0.55, sat);
+  float keep = 0.6 + 0.38 * smoothstep(0.15, 0.45, sat);
   vec3 inkHue = mix(vec3(1.0), cnorm, keep);
-  float inkLum = clamp(0.18 + 1.0 * t, 0.0, 1.0);
-  inkLum *= mix(1.0, 1.35, nearK);
-  // Fondo: un rescoldo tenue del material, para que no quede negro absoluto.
-  vec3 glow = inkHue * (0.015 + 0.035 * t) * uGain;
-  vec3 outCol = inkHue * inkLum * uGain * cov * (1.0 - 0.7 * occl) * (1.0 - 0.45 * edge) + glow;
+  // Brillo del glifo según la luz real de la superficie: el personaje (lum alta) queda
+  // blanco y el resto en grises, como en la referencia.
+  float inkLum = (0.35 + 2.1 * clamp(lum, 0.0, 1.0)) * (1.0 + 0.8 * nearK);
+  vec3 glow = inkHue * (0.02 + 0.02 * t);
+  vec3 outCol = inkHue * inkLum * uGain * cov * (0.86 + 0.28 * nearK) * (1.0 - 0.6 * occl) * (1.0 - 0.55 * edge) + glow;
 
   gl_FragColor = vec4(min(outCol, vec3(1.0)), 1.0);
 }
@@ -257,8 +258,6 @@ export class AsciiRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly settings: AsciiSettings;
   atlas: GlyphAtlas;
-  /** Tamaño de celda (px) con el que se dibujó el atlas; se rehace si cambia. */
-  private atlasCellPx = 16;
 
   private sceneTarget: THREE.WebGLRenderTarget;
   private postScene: THREE.Scene;
@@ -284,7 +283,7 @@ export class AsciiRenderer {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.setClearColor(0x000000, 1);
 
-    this.atlas = createGlyphAtlas(this.atlasCellPx);
+    this.atlas = createGlyphAtlas();
 
     this.sceneTarget = this.createTarget(2, 2);
     this.postMaterial = new THREE.ShaderMaterial({
@@ -370,26 +369,7 @@ export class AsciiRenderer {
       this.postMaterial.uniforms['tScene'].value = this.sceneTarget.texture;
       this.postMaterial.uniforms['tDepth'].value = this.sceneTarget.depthTexture;
       this.postMaterial.uniforms['uGrid'].value.set(cols, rows);
-      this.syncAtlas(Math.round((height * this.renderer.getPixelRatio()) / rows));
     }
-  }
-
-  /** Rehace el atlas de glifos cuando cambia el tamaño real del carácter en pantalla. */
-  private syncAtlas(cellPx: number): void {
-    if (Math.abs(cellPx - this.atlasCellPx) < 1) {
-      return;
-    }
-    this.atlasCellPx = cellPx;
-    const next = createGlyphAtlas(cellPx);
-    this.atlas.texture.dispose();
-    this.atlas.rampTexture.dispose();
-    this.atlas = next;
-    const u = this.postMaterial.uniforms;
-    u['tAtlas'].value = next.texture;
-    u['tRamp'].value = next.rampTexture;
-    u['uAtlasCols'].value = next.atlasCols;
-    u['uAtlasRows'].value = next.atlasRows;
-    u['uRampRows'].value = next.rampRows;
   }
 
   /** Cambia la resolución fija de columnas (0 = automática según ancho). */
