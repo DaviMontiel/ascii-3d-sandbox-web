@@ -2,6 +2,29 @@
 
 Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
 
+## Comprobado (2026-12-29, quinta iteración visual: caracteres grandes y escena definida)
+
+- El propietario comparó dos capturas: la nuestra (rejilla fina de puntos, todo igual) y la
+  referencia (caracteres grandes, huecos negros, figura blanca con contorno y acentos de
+  color). Se rehízo la escala y la densidad para parecerse a la referencia.
+- `npm run verify`: typecheck sin errores, 8/8 pruebas, compilación OK (`main-YJFXJOUO.js`,
+  `styles-IGC522LO.css`).
+- `npm run check:browser`: 12/12 en Edge sin interfaz: rejilla 91x32 en 1280x720, 64x54 en
+  900x1200 y 32x44 en móvil 390x844; W avanza, caminar, SHIFT, ESPACIO, colisión con la casa,
+  cámara, panel/ayuda, controles táctiles; 45,0 fps en headless sin GPU a 91x32. La
+  comprobación de móvil vertical se adaptó a la nueva rejilla (24..48 columnas y más filas
+  que columnas).
+- Capturas revisadas en `artifacts/` (01, 06, 09) y `artifacts/iter_cur/` (a-e): filas de
+  signos legibles (`+ - = < > ; ~ [ ] I H # @`) con huecos negros, figura blanca (píxeles
+  claros ~250/249/252) con contorno oscuro y textura interna, acentos ámbar (ventanas y
+  chispas), cian (árbol) y lavanda (valla y trama neutra), cielo con letras grandes.
+- Cambios: `AsciiRenderer.ts` (celda automática de 14 px de ancho, 32..112 columnas, sin
+  suelo de cobertura, brillo de figura con variación por celda, claras por ruido, `keep` por
+  saturación alta, tinte lavanda, ajustes 1.15/1.35/0.6/1.1, cielo más claro y con huecos),
+  `GlyphAtlas.ts` (celdas de 24x38 px, `CELL_ASPECT` exportado, rampas con 3 espacios),
+  `tools/shoot.mjs` (captura móvil `e-movil.png`), `tools/browser-check.mjs` (umbral móvil).
+- Pendiente: patrón por material; probar en móvil físico.
+
 ## Comprobado (2026-12-29, cuarta iteración visual: brillo, celdas cuadradas y HUD móvil)
 
 - `npm run verify`: typecheck sin errores, 8/8 pruebas, compilación de producción OK.
@@ -122,9 +145,8 @@ Actualizado: 2026-12-29. Versión 0.1.2. Estado: prototipo (sandbox).
 - Patrón específico por material (pared, tejado, hierba, valla) y más textura orgánica en la
   figura; hoy el grano y las rampas son por grupo de color.
 - Prueba visual en móvil físico y en hardware real (FPS y tacto de la palanca).
-- Ajustar HUD en móvil vertical: el panel de ayuda se solapa con la palanca en la captura.
-- El render es más denso en móvil (72x211): conviene medir rendimiento en un móvil real antes
-  de dar por bueno el coste.
+- El render ya es más ligero (91x32 en escritorio, 32x44 en móvil); falta medirlo en un móvil
+  real.
 - No hay audio (fuera del alcance de la primera iteración).
 
 ## Bloqueado

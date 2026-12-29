@@ -49,5 +49,13 @@ await shoot('a-inicio.png', `window.__asciiSandbox.setDebugCamera({distance:15.5
 await shoot('b-casa.png', `${hideHud}window.__asciiSandbox.teleport(5.0,2.6,Math.PI);window.__asciiSandbox.setDebugCamera({distance:16,elevation:0.42,azimuth:0.05});`);
 await shoot('c-personaje.png', `${hideHud}window.__asciiSandbox.teleport(6.1,7.5,0);window.__asciiSandbox.setDebugCamera({distance:4.2,elevation:0.42,azimuth:0.0});`);
 await shoot('d-arroyo.png', `${hideHud}window.__asciiSandbox.teleport(-4.5,7.4,Math.PI);window.__asciiSandbox.setDebugCamera({distance:15.5,elevation:0.56,azimuth:-0.34});`);
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+await page.reload({ waitUntil: 'networkidle0' });
+await page.waitForFunction('!!window.__asciiSandbox');
+await new Promise((r) => setTimeout(r, 1200));
+await page.evaluate(`window.__asciiSandbox.setDebugCamera({distance:15.5,elevation:0.56,azimuth:-0.34});window.__asciiSandbox.teleport(6.1,7.5,Math.PI);`);
+await new Promise((r) => setTimeout(r, 1200));
+await page.screenshot({ path: path.join(OUT, 'e-movil.png') });
+console.log('captura e-movil.png');
 await browser.close();
 server.close();

@@ -10,22 +10,25 @@ export const GLYPHS = " .,:;!|/\\-_=+<>[]{}()*#%@ABCDEFGHIJKLMNOPQRSTUVWXYZ01234
  * una escala continua de grises hecha de letras y signos.
  */
 export const RAMPS: Record<AsciiGroup, string> = {
-  neutral: '  .,:;~~--==++<>[[]]IIHH#N8@',
-  warm: '  .,:;~~--==++<<##XXHNN[]II@@',
-  plant: '  ..,:;~~--**++XX##HNN[]II@@',
-  violet: '  ..,,::;;~~--==++<<[[]]II##',
-  blue: '  ..,,::;;~~--==++<<>|IIH#',
-  sky: '  ..,,;;~~--==++<<>>[[|]]#H#HNMW&8@I*',
+  neutral: '   ..,,::;;~~--==++<<>>[[]]IIHH##N8@',
+  warm: '   ..,,::;;~~--==++<<##XXHHNN[[II@@',
+  plant: '   ..,,::;;~~--**++XX##HHNN[[]]II@@',
+  violet: '   ..,,::;;~~--==++<<[[]]II##HHNN@@',
+  blue: '   ..,,::;;~~--==++<<>>||IIHH##NN@@',
+  sky: '   ..,,;;~~--==++<<>>[[]]||HH##NNM&8@',
 };
 
 export type AsciiGroup = 'neutral' | 'warm' | 'plant' | 'violet' | 'blue' | 'sky';
 export const GROUP_ORDER: AsciiGroup[] = ['neutral', 'warm', 'plant', 'violet', 'blue', 'sky'];
 
 const ATLAS_COLS = 16;
-/** Resolución del dibujo de cada glifo en el atlas (se dibuja grande y se reduce al pintar). */
-const ATLAS_CELL = 32;
+/** Celda del atlas: más alta que ancha, como un carácter de terminal. */
+export const ATLAS_CELL_W = 24;
+export const ATLAS_CELL_H = 38;
+/** Alto de la celda ASCII respecto a su ancho (debe coincidir con el atlas). */
+export const CELL_ASPECT = ATLAS_CELL_H / ATLAS_CELL_W;
 /** Tamaño del glifo dentro de su celda: casi la ocupa entera para que la trama tenga cuerpo. */
-const GLYPH_RATIO = 0.88;
+const GLYPH_RATIO = 0.9;
 const RAMP_LEN = 256;
 
 export interface GlyphAtlas {
@@ -37,18 +40,18 @@ export interface GlyphAtlas {
   rampRows: number;
 }
 
-function drawGlyph(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: number, cell: number): void {
+function drawGlyph(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: number): void {
   ctx.fillStyle = '#000';
-  ctx.fillRect(x, y, cell, cell);
+  ctx.fillRect(x, y, ATLAS_CELL_W, ATLAS_CELL_H);
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#fff';
-  ctx.lineWidth = Math.max(1, cell * 0.05);
+  ctx.lineWidth = Math.max(1, ATLAS_CELL_W * 0.06);
   ctx.lineJoin = 'round';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  // Relleno y perfil: al reducir la celda a ~6 px el trazo conserva cuerpo.
-  ctx.fillText(glyph, x + cell / 2, y + cell / 2);
-  ctx.strokeText(glyph, x + cell / 2, y + cell / 2);
+  // Relleno y perfil: el glifo queda grueso y legible al tamaño de celda en pantalla.
+  ctx.fillText(glyph, x + ATLAS_CELL_W / 2, y + ATLAS_CELL_H / 2);
+  ctx.strokeText(glyph, x + ATLAS_CELL_W / 2, y + ATLAS_CELL_H / 2);
 }
 
 /**
@@ -61,8 +64,8 @@ export function createGlyphAtlas(): GlyphAtlas {
   const count = glyphs.length;
   const rows = Math.ceil(count / ATLAS_COLS);
   const canvas = document.createElement('canvas');
-  canvas.width = ATLAS_COLS * ATLAS_CELL;
-  canvas.height = rows * ATLAS_CELL;
+  canvas.width = ATLAS_COLS * ATLAS_CELL_W;
+  canvas.height = rows * ATLAS_CELL_H;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -70,11 +73,11 @@ export function createGlyphAtlas(): GlyphAtlas {
   }
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `700 ${Math.round(ATLAS_CELL * GLYPH_RATIO)}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
+  ctx.font = `700 ${Math.round(ATLAS_CELL_H * GLYPH_RATIO)}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
   glyphs.forEach((glyph, index) => {
-    const cx = (index % ATLAS_COLS) * ATLAS_CELL;
-    const cy = Math.floor(index / ATLAS_COLS) * ATLAS_CELL;
-    drawGlyph(ctx, glyph, cx, cy, ATLAS_CELL);
+    const cx = (index % ATLAS_COLS) * ATLAS_CELL_W;
+    const cy = Math.floor(index / ATLAS_COLS) * ATLAS_CELL_H;
+    drawGlyph(ctx, glyph, cx, cy);
   });
 
   const texture = new THREE.CanvasTexture(canvas);

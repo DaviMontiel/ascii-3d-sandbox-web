@@ -1,5 +1,42 @@
 # Siguiente sesión
 
+## Hecho el 2026-12-29 (quinta iteración: caracteres grandes y escena definida como la referencia)
+
+El propietario envió dos capturas: la nuestra (móvil, rejilla fina de puntos, todo del mismo
+color y sin formas distinguibles) y la referencia (caracteres grandes y legibles, zonas negras
+vacías, figura blanca con contorno oscuro, acentos de color). Pidió corregirlo y no parar
+hasta tener el mismo resultado. Se hizo:
+
+- Escala de carácter: `AUTO_CELL_PX` pasa de 6,0 a 14,0 px de ancho, `MIN_COLS` 32 y
+  `MAX_COLS` 112. Rejillas: 91x32 en escritorio 1280x720, 64x54 en 900x1200 y 32x44 en
+  móvil 390x844 (antes 200x113 y 72x156).
+- Glifos: `GlyphAtlas.ts` dibuja celdas de 24x38 px (más altas que anchas, como un carácter
+  de terminal), fuente 700, relleno + perfil; `CELL_ASPECT = 38/24` se exporta desde el atlas
+  y se usa en la rejilla. Las rampas empiezan con 3 espacios para permitir huecos.
+- Densidad: se quita el suelo `mix(0.14, 1.0, t)` que llenaba toda la pantalla; las zonas
+  oscuras quedan vacías (espacio). La claridad de la figura crece en `smoothstep(0.5, 0.8, lum)`
+  con variación por celda (textura interna de letras densas, no un bloque liso).
+- Aire: se aplican claras por ruido de baja frecuencia fuera de lo brillante, para filas de
+  signos con huecos como en la referencia.
+- Color: `keep = smoothstep(0.32, 0.58, sat)` (solo los acentos muy saturados conservan su
+  color) y tinte lavanda suave en la trama neutra; brillo del glifo
+  `mix(0.22, 1.15, lum * 1.25)`, ajustes por defecto 1.15 / 1.35 / 0.6 / 1.1.
+- Cielo: renglones de letras grandes más claros y con huecos negros entre palabras y filas.
+- Capturas revisadas en `artifacts/` (01 inicio, 06 personaje, 09 móvil) y `artifacts/iter_cur/`
+  (a-inicio, b-casa, c-personaje, d-arroyo, e-movil): la figura mide como la referencia en
+  móvil (32x44), es blanca (media de píxeles claros 250/249/252) con contorno oscuro, y el
+  fondo se lee por filas de signos con aire; se distinguen casa, ventanas ámbar, valla,
+  árbol cian, estanque y camino.
+- `npm run verify` en verde (typecheck, 8/8 pruebas, build `main-YJFXJOUO.js`).
+- `npm run check:browser` 12/12: se actualizó la comprobación de móvil vertical a la nueva
+  rejilla (`cols` 24..48, más filas que columnas); 45,0 fps en headless a 91x32.
+- `tools/shoot.mjs` añade la captura `e-movil.png` (390x844).
+
+Pendiente:
+- Patrón propio por material (tejado/pared/hierba/valla/ventana) sigue sin hacerse: hoy se
+  elige por grupo de color y densidad.
+- Probar en móvil físico: palanca, botones, rendimiento y legibilidad.
+
 ## Hecho el 2026-12-29 (cuarta iteración: brillo, celdas cuadradas y HUD móvil)
 
 El propietario respondió "Continua" tras el plan aprobado. Se corrigió lo que dejó floja la
@@ -24,11 +61,8 @@ iteración anterior:
   (sin ayuda de teclado sobre la palanca). El personaje se lee blanco con contorno oscuro;
   la casa se lee con tejado, hastial y ventanas ámbar; el cielo tiene letras grandes.
 
-Pendiente:
-- Patrón propio por material (tejado/pared/hierba/valla/ventana) sigue sin hacerse: hoy se
-  elige por grupo de color y densidad.
-- Los acentos de color (ventanas ámbar, valla lavanda, árbol cian) se ven más apagados que en
-  la referencia.
+Pendiente (de la cuarta iteración, resuelto en la quinta):
+- Patrón propio por material y acentos de color: ver la quinta iteración.
 - Probar en móvil físico: palanca, botones, rendimiento y legibilidad.
 
 ## Hecho el 2026-12-29 (densidad y trama como la referencia)

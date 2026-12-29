@@ -19,11 +19,12 @@ Séptimo juego del estudio. Versión 0.1.0 (prototipo, primera iteración: solo 
   con hombros, codos, caderas, rodillas y pies) con animación de reposo, caminar, correr y salto.
 - Cámara en tercera persona elevada y oblicua que sigue al personaje y se acerca si hay obstáculo.
 - Física propia con delta time limitado, colisiones contra casa, valla, árboles, rocas y bordes.
-- Renderizador ASCII por shader: rejilla densa de celdas cuadradas (~6,4 px, 200x113 en
-  1280x720), atlas de glifos y rampas de densidad por grupo de color (neutro, cálido,
-  vegetación, violeta, azul, cielo), escalas de letra por distancia, trama gris/blanca con
-  acentos de color, contorno oscuro y cobertura continua sin huecos negros. En táctil la
-  ayuda de teclado se oculta para no tapar la palanca.
+- Renderizador ASCII por shader: caracteres grandes y legibles (celdas de ~14 px de ancho y
+  más altas que anchas: 91x32 en 1280x720, 32x44 en móvil 390x844), atlas de glifos de
+  24x38 px y rampas de densidad por grupo de color (neutro, cálido, vegetación, violeta,
+  azul, cielo), signos 2x2 y 3x3 a distancia, trama gris lavanda con huecos negros, figura
+  blanca con contorno oscuro y acentos de color (ventanas ámbar, árbol cian, valla lavanda),
+  cielo con letras grandes. En táctil la ayuda de teclado se oculta para no tapar la palanca.
 - Protagonista iluminado con foco propio y 84 chispas naranjas ASCII junto a la mano derecha.
 - Hierba instanciada con viento que reacciona al paso, partículas ambientales y luces cálidas
   parpadeantes en ventanas.

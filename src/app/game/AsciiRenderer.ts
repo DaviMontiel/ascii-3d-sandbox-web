@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createGlyphAtlas, type GlyphAtlas } from './GlyphAtlas';
+import { CELL_ASPECT, createGlyphAtlas, type GlyphAtlas } from './GlyphAtlas';
 
 export interface AsciiSettings {
   /** Columnas de caracteres. 0 = automático según el ancho. */
@@ -13,18 +13,16 @@ export interface AsciiSettings {
 
 export const DEFAULT_ASCII_SETTINGS: AsciiSettings = {
   cols: 0,
-  brightness: 1.35,
-  contrast: 1.3,
-  jitter: 0.7,
-  gain: 1.25,
+  brightness: 1.15,
+  contrast: 1.35,
+  jitter: 0.6,
+  gain: 1.1,
 };
 
-/** Píxeles de ancho por celda de carácter cuando la rejilla es automática. */
-const AUTO_CELL_PX = 6.0;
-const MIN_COLS = 72;
-const MAX_COLS = 200;
-/** Alto de la celda respecto a su ancho: celdas casi cuadradas (~6,4 x 6,4 px en 1280x720). */
-const CELL_ASPECT = 1.0;
+/** Píxeles de ancho por celda de carácter cuando la rejilla es automática (~91x32 en 1280x720). */
+const AUTO_CELL_PX = 14.0;
+const MIN_COLS = 32;
+const MAX_COLS = 112;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 110;
 /** Más lejos que esto, cada glifo ocupa 2x2 celdas (textura media). */
@@ -134,19 +132,19 @@ void main() {
   vec2 cell0 = floor(g);
   float dCell = distAtCell(cell0, uGrid);
 
-  // Cielo: filas de letras grandes, con claros entre bloques de renglones.
+  // Cielo: renglones de letras grandes, con huecos negros entre palabras y filas.
   if (dCell > SKY_DIST) {
     vec2 sg = g / 3.0;
     vec2 sc = floor(sg);
     vec2 sf = fract(sg);
     float band = hash21(vec2(floor(sc.y * 0.5), 4.3));
-    float word = vnoise(vec2(sc.x * 0.09 + floor(sc.y * 0.5) * 0.37, floor(sc.y * 0.5) * 0.83 + 1.4));
-    float rowOn = 0.45 + 0.55 * step(0.22, hash21(vec2(floor(sc.y * 0.5), 1.1)));
-    float tS = (0.5 + 0.5 * smoothstep(0.25, 0.85, word)) * (0.55 + 0.45 * band) * rowOn;
-    float gi = pickGlyph(0.22 + 0.76 * hash21(sc + 7.0), SKY_ROW);
+    float word = vnoise(vec2(sc.x * 0.12 + floor(sc.y * 0.5) * 0.37, floor(sc.y * 0.5) * 0.83 + 1.4));
+    float rowOn = step(0.28, hash21(vec2(floor(sc.y * 0.5), 1.1)));
+    float tS = smoothstep(0.34, 0.78, word) * (0.5 + 0.5 * band) * rowOn;
+    float gi = pickGlyph(0.34 + 0.64 * hash21(sc + 7.0), SKY_ROW);
     float cov = glyphCov(gi, sf, 0.0);
-    vec3 sky = mix(vec3(0.36, 0.4, 0.56), vec3(0.72, 0.78, 0.92), clamp(tS, 0.0, 1.0));
-    vec3 outCol = sky * uGain * cov * (0.85 + 0.6 * tS) + sky * 0.06;
+    vec3 sky = mix(vec3(0.34, 0.33, 0.5), vec3(0.88, 0.86, 1.0), clamp(tS * 1.2, 0.0, 1.0));
+    vec3 outCol = sky * uGain * cov * (0.45 + 0.75 * tS) + sky * 0.012 * tS;
     gl_FragColor = vec4(min(outCol, vec3(1.0)), 1.0);
     return;
   }
@@ -218,23 +216,27 @@ void main() {
   float nearK = 1.0 - smoothstep(4.0, 22.0, dist);
 
   // Densidad: luminosidad + relieve dentro de la celda + textura del material.
-  float t = pow(clamp(lum * uBrightness, 0.0, 1.0), 0.8);
+  // Las zonas oscuras quedan vacías (espacio) para que la figura y los objetos se lean.
+  float t = clamp(lum * uBrightness, 0.0, 1.0);
+  t = pow(t, 0.85);
   t = clamp((t - 0.5) * uContrast + 0.5, 0.0, 1.0);
-  t += clamp(spread * 1.1, 0.0, 0.28);
+  t += clamp(spread * 0.8, 0.0, 0.22);
   float grain = vnoise(cell * vec2(0.12, 0.31) + 5.0) * 0.6 + vnoise(cell * 0.87 + 11.0) * 0.4;
-  t += (grain - 0.5) * 0.22 * uJitter;
-  // Ruido por celda: rompe las columnas de glifos iguales (una letra I repetida
-  // hacia abajo se lee como una raya continua), sin convertir la trama en ruido.
-  t += (hash21(cell * vec2(1.37, 2.11) + 3.7) - 0.5) * 0.16 * uJitter;
-  t += rim * 0.12;
-  t += nearK * 0.04;
-  t *= 1.0 - 0.7 * occl;
-  t *= 1.0 - 0.4 * edge;
-  // Todo lo muy claro (figura, ventanas) sube al máximo para leerse como blanco.
-  t = max(t, smoothstep(0.55, 0.8, lum));
+  t += (grain - 0.5) * 0.18 * uJitter;
+  // Ruido por celda: rompe las columnas de glifos iguales, sin convertir la trama en ruido.
+  t += (hash21(cell * vec2(1.37, 2.11) + 3.7) - 0.5) * 0.1 * uJitter;
+  t += rim * 0.1;
+  t *= 1.0 - 0.75 * occl;
+  t *= 1.0 - 0.5 * edge;
+  // Lo muy claro (figura, ventanas) sube a lo más alto, con variación por celda para
+  // que la figura tenga textura interna (letras y signos densos) en vez de un bloque liso.
+  float bright = smoothstep(0.5, 0.8, lum);
+  t = max(t, bright * (0.62 + 0.38 * hash21(cell * vec2(0.73, 1.41) + 17.2)));
+  // Claras entre caracteres en las zonas no brillantes: filas de signos con aire,
+  // como en la referencia; la figura y lo muy claro siguen llenos.
+  float gap = vnoise(vec2(cell.x * 0.5, cell.y * 1.35) + 2.0);
+  t *= mix(smoothstep(0.14, 0.34, gap), 1.0, bright);
   t = clamp(t, 0.0, 1.0);
-  // Toda superficie tiene glifo: no quedan huecos negros.
-  t = mix(0.14, 1.0, t);
 
   float gi = pickGlyph(t, group);
   float cov = glyphCov(gi, frac, (hash21(cell * vec2(2.71, 1.93) + 9.1) - 0.5) * 0.34 * uJitter);
@@ -242,13 +244,15 @@ void main() {
   // Color: trama gris/blanca hecha de glifos; los acentos saturados (ventanas, valla, árbol,
   // chispas) conservan su color. El brillo del glifo sale de la densidad t, no del color.
   vec3 cnorm = col / max(mx, 1e-4);
-  float keep = 0.6 + 0.38 * smoothstep(0.15, 0.45, sat);
+  float keep = smoothstep(0.32, 0.58, sat);
   vec3 inkHue = mix(vec3(1.0), cnorm, keep);
+  // Tinte lavanda suave en la trama neutra, como en la referencia.
+  inkHue *= mix(vec3(0.86, 0.84, 0.98), vec3(1.0), smoothstep(0.25, 0.55, sat));
   // Brillo del glifo según la luz real de la superficie: el personaje (lum alta) queda
-  // blanco y el resto en grises, como en la referencia.
-  float inkLum = (0.35 + 2.1 * clamp(lum, 0.0, 1.0)) * (1.0 + 0.8 * nearK);
-  vec3 glow = inkHue * (0.02 + 0.02 * t);
-  vec3 outCol = inkHue * inkLum * uGain * cov * (0.86 + 0.28 * nearK) * (1.0 - 0.6 * occl) * (1.0 - 0.55 * edge) + glow;
+  // blanco y el fondo en grises más apagados.
+  float inkLum = mix(0.22, 1.15, clamp(lum * 1.25, 0.0, 1.0)) * (1.0 + 0.35 * nearK);
+  vec3 glow = inkHue * 0.03 * t;
+  vec3 outCol = inkHue * inkLum * uGain * cov * (0.9 + 0.2 * nearK) * (1.0 - 0.7 * occl) * (1.0 - 0.7 * edge) + glow;
 
   gl_FragColor = vec4(min(outCol, vec3(1.0)), 1.0);
 }

@@ -237,7 +237,7 @@ async function main() {
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await sleep(900);
     const mobile = await state();
-    record('se adapta a móvil vertical', mobile.cols >= 72 && mobile.rows > 60, `${mobile.cols}x${mobile.rows}`);
+    record('se adapta a móvil vertical', mobile.cols >= 24 && mobile.cols <= 48 && mobile.rows > mobile.cols, `${mobile.cols}x${mobile.rows}`);
     await shot('09-movil-390x844.png');
 
     // 13. Rendimiento: FPS medios durante 4 s en escritorio.
