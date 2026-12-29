@@ -63,13 +63,13 @@ export class EnvironmentManager {
       const n = 0.5 + 0.5 * Math.sin(x * 0.83 + z * 0.41) * Math.cos(x * 0.37 - z * 0.59);
       const dirt = Math.max(0, Math.sin(x * 0.21 + 1.2) * Math.cos(z * 0.19 - 0.4) - 0.42) * 2.2;
       const near = Math.hypot(x, z) < 1 ? 1 : 0;
-      let r = 0.23 + n * 0.07;
-      let g = 0.24 + n * 0.07;
-      let b = 0.34 + n * 0.1;
+      let r = 0.17 + n * 0.04;
+      let g = 0.2 + n * 0.04;
+      let b = 0.18 + n * 0.04;
       // Tierra: tono pardo que el renderizador convierte en glifos cálidos.
-      r += dirt * 0.38 + near * 0;
-      g += dirt * 0.19;
-      b += dirt * 0.05;
+      r += dirt * 0.13 + near * 0;
+      g += dirt * 0.09;
+      b += dirt * 0.03;
       // Fuera del mapa, oscurecer un poco.
       const edge = Math.max(Math.abs(x), Math.abs(z));
       if (edge > WORLD_HALF) {
@@ -85,7 +85,7 @@ export class EnvironmentManager {
     pos.needsUpdate = true;
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.computeVertexNormals();
-    const material = this.material({ vertexColors: true, emissive: new THREE.Color(0.022, 0.03, 0.048) });
+    const material = this.material({ vertexColors: true, emissive: new THREE.Color(0.01, 0.012, 0.014) });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     mesh.name = 'ground';
@@ -94,7 +94,7 @@ export class EnvironmentManager {
 
   private buildPath(scene: THREE.Scene): void {
     const slabGeo = this.track(new THREE.BoxGeometry(0.85, 0.07, 0.62));
-    const slabMat = this.material({ color: new THREE.Color(0.2, 0.16, 0.12), emissive: new THREE.Color(0.05, 0.035, 0.02) });
+    const slabMat = this.material({ color: new THREE.Color(0.5, 0.44, 0.32), emissive: new THREE.Color(0.03, 0.024, 0.015) });
     for (const slab of PATH_SLABS) {
       const mesh = new THREE.Mesh(slabGeo, slabMat);
       mesh.position.set(slab.x, terrainHeight(slab.x, slab.z) + 0.04, slab.z);
@@ -126,7 +126,7 @@ export class EnvironmentManager {
     const depth = maxZ - minZ;
 
     // Paredes.
-    const wallMat = this.material({ color: new THREE.Color(0.15, 0.15, 0.24), emissive: new THREE.Color(0.04, 0.042, 0.075) });
+    const wallMat = this.material({ color: new THREE.Color(0.24, 0.24, 0.35), emissive: new THREE.Color(0.018, 0.018, 0.03) });
     const wallGeo = this.track(new THREE.BoxGeometry(width, wallHeight, depth));
     const walls = new THREE.Mesh(wallGeo, wallMat);
     walls.position.set(cx, wallHeight / 2, cz);
@@ -135,7 +135,7 @@ export class EnvironmentManager {
     scene.add(walls);
 
     // Zócalo de piedra.
-    const baseMat = this.material({ color: new THREE.Color(0.11, 0.11, 0.18), emissive: new THREE.Color(0.03, 0.033, 0.055) });
+    const baseMat = this.material({ color: new THREE.Color(0.14, 0.14, 0.21), emissive: new THREE.Color(0.012, 0.012, 0.019) });
     const baseGeo = this.track(new THREE.BoxGeometry(width + 0.3, 0.5, depth + 0.3));
     const base = new THREE.Mesh(baseGeo, baseMat);
     base.position.set(cx, 0.25, cz);
@@ -146,7 +146,7 @@ export class EnvironmentManager {
     // Tejado a dos aguas con el hastial triangular de frente (cumbrera paralela al eje Z).
     const slopeLen = Math.hypot(width / 2, roofHeight) + 0.6;
     const angle = Math.atan2(roofHeight, width / 2);
-    const roofMat = this.material({ color: new THREE.Color(0.12, 0.12, 0.2), emissive: new THREE.Color(0.028, 0.03, 0.06) });
+    const roofMat = this.material({ color: new THREE.Color(0.2, 0.21, 0.3), emissive: new THREE.Color(0.015, 0.016, 0.024) });
     const roofGeo = this.track(new THREE.BoxGeometry(slopeLen, 0.22, depth + 1.0));
     for (const side of [1, -1]) {
       const roof = new THREE.Mesh(roofGeo, roofMat);
@@ -156,6 +156,25 @@ export class EnvironmentManager {
       roof.receiveShadow = true;
       scene.add(roof);
     }
+    // Cumbrera: viga clara a lo largo del tejado para marcar la arista superior.
+    const ridgeMat = this.material({ color: new THREE.Color(0.34, 0.35, 0.44), emissive: new THREE.Color(0.03, 0.03, 0.045) });
+    const ridge = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.24, 0.18, depth + 1.1)), ridgeMat);
+    ridge.position.set(cx, wallHeight + roofHeight + 0.05, cz);
+    ridge.castShadow = true;
+    ridge.receiveShadow = true;
+    scene.add(ridge);
+
+    // Tablones del borde del tejado en los frontones: marcan la silueta de la casa.
+    for (const side of [1, -1]) {
+      for (const zSide of [1, -1]) {
+        const barge = new THREE.Mesh(this.track(new THREE.BoxGeometry(slopeLen, 0.16, 0.12)), ridgeMat);
+        barge.position.set(cx + (side * width) / 4, wallHeight + roofHeight / 2 + 0.05, cz + (zSide * (depth + 1.0)) / 2);
+        barge.rotation.z = -side * angle;
+        barge.castShadow = true;
+        scene.add(barge);
+      }
+    }
+
     // Frontones triangulares en la fachada frontal y trasera.
     const gableShape = new THREE.Shape();
     gableShape.moveTo(-width / 2, 0);
@@ -163,7 +182,7 @@ export class EnvironmentManager {
     gableShape.lineTo(0, roofHeight);
     gableShape.lineTo(-width / 2, 0);
     const gableGeo = this.track(new THREE.ShapeGeometry(gableShape));
-    const gableMat = this.material({ color: new THREE.Color(0.12, 0.12, 0.2), side: THREE.DoubleSide, emissive: new THREE.Color(0.036, 0.038, 0.07) });
+    const gableMat = this.material({ color: new THREE.Color(0.22, 0.22, 0.32), side: THREE.DoubleSide, emissive: new THREE.Color(0.016, 0.017, 0.028) });
     for (const side of [1, -1]) {
       const gable = new THREE.Mesh(gableGeo, gableMat);
       gable.position.set(cx, wallHeight, cz + (side * depth) / 2 + side * 0.012);
@@ -181,8 +200,8 @@ export class EnvironmentManager {
     // Ventanas arqueadas iluminadas en la fachada frontal.
     const frontZ = maxZ + 0.05;
     const windowGeo = this.archedWindowGeometry(0.95, 1.8);
-    const frameMat = this.material({ color: new THREE.Color(0.2, 0.19, 0.3), emissive: new THREE.Color(0.05, 0.045, 0.08) });
-    const glowMat = this.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.92, 0.5, 0.18) }));
+    const frameMat = this.material({ color: new THREE.Color(0.26, 0.25, 0.34), emissive: new THREE.Color(0.02, 0.02, 0.03) });
+    const glowMat = this.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.85, 0.38, 0.1) }));
     const barMat = this.material({ color: new THREE.Color(0.12, 0.1, 0.14) });
     const windowXs = [1.8, 3.35, 4.9];
     for (const wx of windowXs) {
@@ -196,15 +215,15 @@ export class EnvironmentManager {
       scene.add(glow);
 
       // Parteluz y travesaños: retícula oscura sobre el cristal cálido.
-      const vBar = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.07, 1.8, 0.05)), barMat);
+      const vBar = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.12, 1.8, 0.05)), barMat);
       vBar.position.set(wx, sillY + 0.9, frontZ + 0.06);
       scene.add(vBar);
-      for (const hy of [0.35, 0.72, 1.08, 1.44, 1.68]) {
-        const hBar = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.98, 0.07, 0.05)), barMat);
+      for (const hy of [0.34, 0.68, 1.02, 1.36, 1.62]) {
+        const hBar = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.98, 0.12, 0.05)), barMat);
         hBar.position.set(wx, sillY + hy, frontZ + 0.06);
         scene.add(hBar);
       }
-      lighting.addWarmLight(scene, wx, sillY + 1.0, maxZ + 0.9, 7.5, 10);
+      lighting.addWarmLight(scene, wx, sillY + 1.0, maxZ + 0.9, 2.6, 4.2);
     }
 
     // Puerta a la derecha, con marco y farolillo.
@@ -218,10 +237,10 @@ export class EnvironmentManager {
     const lantern = new THREE.Mesh(this.track(new THREE.BoxGeometry(0.22, 0.3, 0.22)), glowMat);
     lantern.position.set(doorX + 1.15, 2.55, frontZ + 0.16);
     scene.add(lantern);
-    lighting.addWarmLight(scene, doorX + 1.15, 2.45, maxZ + 0.8, 4.5, 7);
+    lighting.addWarmLight(scene, doorX + 1.15, 2.45, maxZ + 0.8, 1.8, 3.2);
 
     // Ventanas laterales tenues.
-    const sideGlow = this.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.78, 0.42, 0.16) }));
+    const sideGlow = this.track(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.72, 0.33, 0.09) }));
     for (const sx of [minX + 3.2, maxX - 3.2]) {
       const sideWindow = new THREE.Mesh(this.track(new THREE.PlaneGeometry(1.0, 1.3)), sideGlow);
       sideWindow.position.set(minX - 0.05, 2.0, sx === minX + 3.2 ? cz - 1.4 : cz + 1.2);
@@ -233,8 +252,8 @@ export class EnvironmentManager {
   private buildFence(scene: THREE.Scene): void {
     const postGeo = this.track(new THREE.BoxGeometry(0.16, 1.18, 0.16));
     const railGeo = this.track(new THREE.BoxGeometry(1, 0.09, 0.09));
-    const postMat = this.material({ color: new THREE.Color(0.62, 0.56, 0.88), emissive: new THREE.Color(0.11, 0.09, 0.2) });
-    const railMat = this.material({ color: new THREE.Color(0.58, 0.51, 0.82), emissive: new THREE.Color(0.09, 0.075, 0.16) });
+    const postMat = this.material({ color: new THREE.Color(0.8, 0.72, 1.1), emissive: new THREE.Color(0.1, 0.09, 0.19) });
+    const railMat = this.material({ color: new THREE.Color(0.74, 0.67, 1.05), emissive: new THREE.Color(0.09, 0.08, 0.17) });
     const spacing = 1.55;
 
     for (const fence of FENCES) {
@@ -269,7 +288,7 @@ export class EnvironmentManager {
 
   private buildRocks(scene: THREE.Scene): void {
     const geo = this.track(new THREE.DodecahedronGeometry(1, 0));
-    const mat = this.material({ color: new THREE.Color(0.22, 0.24, 0.33), flatShading: true, emissive: new THREE.Color(0.05, 0.055, 0.08) });
+    const mat = this.material({ color: new THREE.Color(0.3, 0.31, 0.38), flatShading: true, emissive: new THREE.Color(0.015, 0.016, 0.022) });
     for (const rock of ROCKS) {
       const mesh = new THREE.Mesh(geo, mat);
       const y = terrainHeight(rock.x, rock.z);
@@ -283,7 +302,7 @@ export class EnvironmentManager {
   }
 
   private buildPlatforms(scene: THREE.Scene): void {
-    const stoneMat = this.material({ color: new THREE.Color(0.27, 0.27, 0.38), emissive: new THREE.Color(0.06, 0.06, 0.09) });
+    const stoneMat = this.material({ color: new THREE.Color(0.32, 0.32, 0.4), emissive: new THREE.Color(0.018, 0.018, 0.026) });
     PLATFORMS.forEach((p, i) => {
       const geo = this.track(new THREE.BoxGeometry(p.size, p.height + 0.4, p.size));
       const mesh = new THREE.Mesh(geo, stoneMat);
@@ -304,8 +323,8 @@ export class EnvironmentManager {
 
   private buildTrees(scene: THREE.Scene): void {
     const trunkMat = this.material({ color: new THREE.Color(0.26, 0.2, 0.15), emissive: new THREE.Color(0.05, 0.035, 0.02) });
-    const leafMat = this.material({ color: new THREE.Color(0.16, 0.5, 0.46), flatShading: true, emissive: new THREE.Color(0.04, 0.1, 0.09) });
-    const leafMat2 = this.material({ color: new THREE.Color(0.12, 0.42, 0.44), flatShading: true, emissive: new THREE.Color(0.03, 0.08, 0.085) });
+    const leafMat = this.material({ color: new THREE.Color(0.2, 0.64, 0.6), flatShading: true, emissive: new THREE.Color(0.03, 0.09, 0.085) });
+    const leafMat2 = this.material({ color: new THREE.Color(0.15, 0.52, 0.54), flatShading: true, emissive: new THREE.Color(0.025, 0.075, 0.08) });
     for (const tree of TREES) {
       const groundY = terrainHeight(tree.x, tree.z);
       const trunk = new THREE.Mesh(
@@ -338,7 +357,7 @@ export class EnvironmentManager {
   }
 
   private buildBushes(scene: THREE.Scene): void {
-    const mat = this.material({ color: new THREE.Color(0.14, 0.4, 0.32), flatShading: true, emissive: new THREE.Color(0.035, 0.075, 0.06) });
+    const mat = this.material({ color: new THREE.Color(0.16, 0.46, 0.38), flatShading: true, emissive: new THREE.Color(0.02, 0.05, 0.04) });
     for (const bush of BUSHES) {
       const geo = this.track(new THREE.IcosahedronGeometry(bush.radius, 1));
       const mesh = new THREE.Mesh(geo, mat);

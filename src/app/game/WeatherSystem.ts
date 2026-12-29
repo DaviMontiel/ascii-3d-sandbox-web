@@ -32,9 +32,9 @@ export class WeatherSystem {
         speed: 0.3 + Math.random() * 0.8,
         rise: 0.05 + Math.random() * 0.22,
       });
-      const r = warm ? 1.0 : 0.55;
-      const g = warm ? 0.62 + Math.random() * 0.2 : 0.7;
-      const b = warm ? 0.22 : 0.95;
+      const r = warm ? 0.5 : 0.24;
+      const g = warm ? 0.32 + Math.random() * 0.1 : 0.3;
+      const b = warm ? 0.11 : 0.42;
       this.colors[i * 3] = r;
       this.colors[i * 3 + 1] = g;
       this.colors[i * 3 + 2] = b;
@@ -44,10 +44,10 @@ export class WeatherSystem {
     geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
     const material = new THREE.PointsMaterial({
-      size: 0.16,
+      size: 0.08,
       vertexColors: true,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.55,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,

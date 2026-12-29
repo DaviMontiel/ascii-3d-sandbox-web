@@ -16,7 +16,7 @@ export class SceneManager {
 
   constructor() {
     this.scene.background = new THREE.Color(0x000000);
-    this.scene.fog = new THREE.FogExp2(0x05070d, 0.016);
+    this.scene.fog = new THREE.FogExp2(0x05070d, 0.017);
 
     this.lighting = new LightingSystem(this.scene);
     this.environment = new EnvironmentManager(this.scene, this.lighting);

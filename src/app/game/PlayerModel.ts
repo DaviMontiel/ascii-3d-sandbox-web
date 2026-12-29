@@ -39,18 +39,18 @@ export function createPlayerModel(): PlayerModel {
   const mat = (r: number, g: number, b: number): THREE.MeshLambertMaterial => {
     const m = new THREE.MeshLambertMaterial({
       color: new THREE.Color(r, g, b),
-      emissive: new THREE.Color(r * 0.3, g * 0.3, b * 0.3),
+      emissive: new THREE.Color(r * 0.28, g * 0.28, b * 0.28),
     });
     materials.push(m);
     return m;
   };
-  const shirtMat = mat(0.27, 0.26, 0.37);
-  const trimMat = mat(0.84, 0.83, 0.95);
-  const hatMat = mat(0.96, 0.95, 1.0);
-  const trouserMat = mat(0.44, 0.44, 0.6);
-  const shoeMat = mat(0.1, 0.1, 0.14);
-  const skinMat = mat(0.88, 0.82, 0.8);
-  const hairMat = mat(0.12, 0.11, 0.12);
+  const shirtMat = mat(0.42, 0.42, 0.52);
+  const trimMat = mat(0.95, 0.94, 1.0);
+  const hatMat = mat(0.98, 0.97, 1.0);
+  const trouserMat = mat(0.5, 0.5, 0.62);
+  const shoeMat = mat(0.06, 0.06, 0.09);
+  const skinMat = mat(0.92, 0.86, 0.84);
+  const hairMat = mat(0.08, 0.08, 0.09);
 
   const box = (w: number, h: number, d: number, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
     const geo = new THREE.BoxGeometry(w, h, d);
@@ -122,8 +122,8 @@ export function createPlayerModel(): PlayerModel {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * 0.35, 0.5, 0);
     torso.add(shoulder);
-    shoulder.add(box(0.14, 0.26, 0.16, shirtMat, 0, -0.09, 0));
-    shoulder.add(box(0.1, 0.22, 0.105, shirtMat, 0, -0.26, 0));
+    shoulder.add(box(0.14, 0.26, 0.16, trimMat, 0, -0.09, 0));
+    shoulder.add(box(0.1, 0.22, 0.105, trimMat, 0, -0.26, 0));
     const fore = new THREE.Group();
     fore.position.set(0, -0.38, 0);
     shoulder.add(fore);

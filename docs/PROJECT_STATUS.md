@@ -1,6 +1,38 @@
 # Estado del proyecto: ASCII 3D SANDBOX
 
-Actualizado: 2026-12-28. Versión 0.1.0. Estado: prototipo (sandbox).
+Actualizado: 2026-12-29. Versión 0.1.0. Estado: prototipo (sandbox).
+
+## Comprobado (2026-12-29, tercera iteración visual: densidad y trama como la referencia)
+
+- `npm run verify`: typecheck sin errores, 8/8 pruebas, compilación de producción OK.
+- `npm run check:browser`: 12/12 comprobaciones en Edge sin interfaz:
+  - rejilla de 200x152 en escritorio 1280x720 (antes 123x45) y 72x211 en móvil vertical
+    390x844 (antes 72x101); 150x270 en 900x1200;
+  - W avanza, animación de caminar, SHIFT corre, ESPACIO salta con gravedad, no atraviesa
+    la casa, la cámara sigue al personaje, panel y ayuda se ocultan, controles táctiles;
+  - FPS medidos en headless sin GPU: 43,3 fps a 200x152 (la densidad x8 no baja los FPS
+    medidos; la carga es por píxel, no por celda).
+- Capturas revisadas en `artifacts/` (1280x720 y móvil 390x844) y comparadas con las
+  referencias del propietario (`05-referencia-casa`, `06-referencia-personaje`):
+  - pantalla llena de glifos, sin huecos negros en suelo ni cielo;
+  - glifos legibles del juego `; + < > ~ - = # H N [ ] I @`, con variedad por celda;
+  - trama gris/blanca con acentos locales: ventanas ámbar con parteluces, valla lavanda,
+    árbol y arbustos cian, chispas cálidas, camino más claro que la hierba;
+  - silueta de la casa y cumbrera legibles, con contorno oscuro; el personaje es lo más
+    claro de la escena y tiene borde oscuro por luminancia y por profundidad;
+  - cielo con filas de letras grandes al fondo y glifos 2x2/3x3 por distancia.
+- Cambios de código de esta iteración:
+  - `AsciiRenderer.ts`: rejilla automática de 6,0 px por celda (tope 200 columnas),
+    celda 0,74 veces más alta que ancha; rampa de densidad con suelo bajo (`mix(0.02, 0.86)`),
+    grano y ruido por celda, contorno por profundidad y por luminancia, cielo por rampa
+    propia (`SKY_ROW`), trama gris con acentos; se eliminó la doble corrección de gamma
+    (el render salía gris ahogado).
+  - `GlyphAtlas.ts`: el atlas se redibuja al tamaño real del glifo en pantalla (nítido),
+    rampa `sky` y rampas con el juego de signos de la referencia.
+  - `EnvironmentManager.ts`, `LightingSystem.ts`, `PlayerModel.ts`, `VegetationSystem.ts`,
+    `WeatherSystem.ts`, `SceneManager.ts`: luces y materiales reequilibrados (luna más
+    direccional, menos ambiente, cumbrera y bordes de tejado, camino más claro, personaje
+    más claro, chispas y hierba más discretas).
 
 ## Comprobado (2026-12-28, segunda iteración visual)
 
@@ -53,6 +85,8 @@ Actualizado: 2026-12-28. Versión 0.1.0. Estado: prototipo (sandbox).
   figura; hoy el grano y las rampas son por grupo de color.
 - Prueba visual en móvil físico y en hardware real (FPS y tacto de la palanca).
 - Ajustar HUD en móvil vertical: el panel de ayuda se solapa con la palanca en la captura.
+- El render es más denso en móvil (72x211): conviene medir rendimiento en un móvil real antes
+  de dar por bueno el coste.
 - No hay audio (fuera del alcance de la primera iteración).
 
 ## Bloqueado

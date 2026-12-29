@@ -10,18 +10,20 @@ export const GLYPHS = " .,:;!|/\\-_=+<>[]{}()*#%@ABCDEFGHIJKLMNOPQRSTUVWXYZ01234
  * una escala continua de grises hecha de letras y signos.
  */
 export const RAMPS: Record<AsciiGroup, string> = {
-  neutral: ' .,:;!|/\\-_=+<>*#HNMW&8@',
-  warm: '  .,:;~-=+*x%&#8@',
-  plant: '  ..,:;~-*+xXoO0#H@',
-  violet: '  ..,-~:;=+<>|!*#H',
-  blue: '  ..,-~:;=+<>|*#H',
+  neutral: '  .,:;~~--==++<>[[]]IIHH#N8@',
+  warm: '  .,:;~~--==++<<##XXHNN[]II@@',
+  plant: '  ..,:;~~--**++XX##HNN[]II@@',
+  violet: '  ..,,::;;~~--==++<<[[]]II##',
+  blue: '  ..,,::;;~~--==++<<>|IIH#',
+  sky: '  ..,,;;~~--==++<<>>[[|]]#H#HNMW&8@I*',
 };
 
-export type AsciiGroup = 'neutral' | 'warm' | 'plant' | 'violet' | 'blue';
-export const GROUP_ORDER: AsciiGroup[] = ['neutral', 'warm', 'plant', 'violet', 'blue'];
+export type AsciiGroup = 'neutral' | 'warm' | 'plant' | 'violet' | 'blue' | 'sky';
+export const GROUP_ORDER: AsciiGroup[] = ['neutral', 'warm', 'plant', 'violet', 'blue', 'sky'];
 
 const ATLAS_COLS = 16;
-const ATLAS_CELL = 64;
+/** Tamaño del glifo dentro de su celda: deja aire para que no toquen las vecinas. */
+const GLYPH_RATIO = 0.86;
 const RAMP_LEN = 256;
 
 export interface GlyphAtlas {
@@ -33,17 +35,22 @@ export interface GlyphAtlas {
   rampRows: number;
 }
 
-function drawGlyph(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: number): void {
+function drawGlyph(ctx: CanvasRenderingContext2D, glyph: string, x: number, y: number, cell: number): void {
   ctx.fillStyle = '#000';
-  ctx.fillRect(x, y, ATLAS_CELL, ATLAS_CELL);
+  ctx.fillRect(x, y, cell, cell);
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(glyph, x + ATLAS_CELL / 2, y + ATLAS_CELL / 2 + 2);
+  ctx.fillText(glyph, x + cell / 2, y + cell / 2);
 }
 
-/** Construye el atlas de glifos (textura 2D) y la textura de rampas de densidad. */
-export function createGlyphAtlas(): GlyphAtlas {
+/**
+ * Construye el atlas de glifos (textura 2D) y la textura de rampas de densidad.
+ * La celda del atlas se dibuja al tamaño real del carácter en pantalla para que los glifos
+ * salgan nítidos: minificar mucho el atlas convierte las letras en manchas.
+ */
+export function createGlyphAtlas(cellPx = 16): GlyphAtlas {
+  const ATLAS_CELL = Math.max(8, Math.min(32, Math.round(cellPx)));
   const glyphs = Array.from(GLYPHS);
   const count = glyphs.length;
   const rows = Math.ceil(count / ATLAS_COLS);
@@ -57,11 +64,11 @@ export function createGlyphAtlas(): GlyphAtlas {
   }
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.font = `700 ${Math.round(ATLAS_CELL * 0.86)}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
+  ctx.font = `600 ${Math.max(7, Math.round(ATLAS_CELL * GLYPH_RATIO))}px Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace`;
   glyphs.forEach((glyph, index) => {
     const cx = (index % ATLAS_COLS) * ATLAS_CELL;
     const cy = Math.floor(index / ATLAS_COLS) * ATLAS_CELL;
-    drawGlyph(ctx, glyph, cx, cy);
+    drawGlyph(ctx, glyph, cx, cy, ATLAS_CELL);
   });
 
   const texture = new THREE.CanvasTexture(canvas);

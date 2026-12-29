@@ -1,18 +1,27 @@
 # Siguiente sesión
 
-1. Revisar las capturas nuevas de `artifacts/iter/` (y las de `artifacts/` tras
-   `npm run check:browser`) y comparar con las dos referencias del propietario (escena y
-   primer plano).
-2. Seguir acercando el render a la referencia:
+## Hecho el 2026-12-29 (densidad y trama como la referencia)
+
+Se aplicó el plan aprobado por el propietario ("haz que se vea igual, móvil y escritorio;
+rendimiento más adelante"): rejilla de 6,0 px por celda con tope de 200 columnas (200x152 en
+1280x720, 72x211 en 390x844), atlas redibujado al tamaño real del glifo, rampa de densidad
+con suelo bajo, contorno por luminancia y profundidad, cielo con rampa propia y trama gris
+con acentos de color. `npm run verify` y `npm run check:browser` (12/12) en verde.
+
+1. Revisar las capturas de `artifacts/` (las regenera `npm run check:browser`) contra las dos
+   referencias del propietario.
+2. Pendiente de parecido con la referencia:
    - patrón propio por material (pared, tejado, hierba, valla, ventana) en vez de solo por
      grupo de color;
-   - más textura orgánica en el abrigo y la casa (la figura ya se lee: sombrero, brazos
-     claros, abrigo oscuro, chispas).
+   - el personaje se lee y tiene borde oscuro, pero aún es menos brillante que en la
+     referencia;
+   - la trama es algo más fina y apagada que la referencia (más variedad de signos y algo
+     más de brillo en los medios).
 3. Corregir el solape del HUD en móvil vertical (panel de ayuda sobre la palanca).
 4. Probar en móvil físico: palanca, botones, rendimiento y lectura de los glifos.
 5. Iterar con capturas reales y volver a ejecutar `npm run verify` y `npm run check:browser`.
 
-## Diagnóstico (2026-12-28): qué falta frente a las referencias
+## Diagnóstico original (2026-12-28): qué faltaba frente a las referencias
 
 El propietario revisó las capturas: el resultado es correcto pero no excelente; el
 personaje debe despegarse del fondo y toda la pantalla debe verse como caracteres

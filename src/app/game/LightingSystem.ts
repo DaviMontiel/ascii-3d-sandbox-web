@@ -14,21 +14,21 @@ export class LightingSystem {
   private readonly keyLight: THREE.PointLight;
 
   constructor(scene: THREE.Scene) {
-    const ambient = new THREE.AmbientLight(0x3a4770, 0.6);
+    const ambient = new THREE.AmbientLight(0x3a4770, 0.28);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0x6074b0, 0x151a26, 0.65);
+    const hemi = new THREE.HemisphereLight(0x6074b0, 0x10141d, 0.26);
     scene.add(hemi);
 
     // Luz de protagonista: foco frío que sigue al personaje y lo separa del fondo.
-    this.keyLight = new THREE.PointLight(0xe8eeff, 19, 7, 1.6);
+    this.keyLight = new THREE.PointLight(0xf2f5ff, 22, 3.0, 2.0);
     this.keyLight.position.set(1.4, 2.8, 1.8);
     scene.add(this.keyLight);
 
-    this.moon = new THREE.DirectionalLight(0x9db4ff, 1.25);
-    this.moon.position.set(-12, 24, 14);
+    this.moon = new THREE.DirectionalLight(0xdbe4ff, 1.55);
+    this.moon.position.set(-10, 22, 18);
     this.moon.castShadow = true;
-    this.moon.shadow.mapSize.set(1024, 1024);
+    this.moon.shadow.mapSize.set(2048, 2048);
     this.moon.shadow.camera.near = 1;
     this.moon.shadow.camera.far = 70;
     const extent = 26;
@@ -52,15 +52,15 @@ export class LightingSystem {
   }
 
   update(time: number, wind: number, playerX: number, playerZ: number): void {
-    this.moon.intensity = 1.25 + Math.sin(time * 0.4) * 0.08;
+    this.moon.intensity = 1.55 + Math.sin(time * 0.4) * 0.08;
     // La luna sigue al personaje para que la sombra tenga siempre resolución.
-    this.moon.position.set(playerX - 12, 24, playerZ + 14);
+    this.moon.position.set(playerX - 10, 22, playerZ + 18);
     this.moon.target.position.set(playerX, 0, playerZ);
     this.moon.target.updateMatrixWorld();
 
     // Foco del protagonista: arriba y a un lado, siempre en la misma posición relativa.
-    this.keyLight.position.set(playerX + 1.4, 2.8, playerZ + 1.8);
-    this.keyLight.intensity = 19 + Math.sin(time * 0.9) * 1.4;
+    this.keyLight.position.set(playerX + 0.9, 2.7, playerZ + 1.3);
+    this.keyLight.intensity = 22 + Math.sin(time * 0.9) * 1.5;
 
     for (const f of this.flicker) {
       const flick = 0.86 + 0.09 * Math.sin(time * f.speed + f.phase) + 0.05 * Math.sin(time * f.speed * 2.7 + f.phase * 2.1);

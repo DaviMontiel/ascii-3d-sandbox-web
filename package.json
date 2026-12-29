@@ -1,6 +1,6 @@
 {
   "name": "ascii-3d-sandbox",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "ASCII 3D SANDBOX: sandbox tridimensional con renderizador ASCII por GPU (Angular + Three.js + GLSL).",
   "scripts": {
